@@ -1,10 +1,9 @@
-package com.rookies3.MySpringbootLab;
+package com.rookies3.MySpringbootLab.hw1;
 
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import com.rookies3.MySpringbootLab.MyPropRunner;
 
 @SpringBootApplication
 public class MySpringbootLabApplication {

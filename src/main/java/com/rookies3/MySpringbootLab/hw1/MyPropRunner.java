@@ -1,6 +1,5 @@
-package com.rookies3.MySpringbootLab;
+package com.rookies3.MySpringbootLab.hw1;
 
-import com.rookies3.MySpringbootLab.MyPropProperties;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
 import org.springframework.boot.ApplicationArguments;

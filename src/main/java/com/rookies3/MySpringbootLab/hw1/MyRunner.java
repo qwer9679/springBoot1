@@ -1,4 +1,4 @@
-package com.rookies3.MySpringbootLab;
+package com.rookies3.MySpringbootLab.hw1;
 
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;

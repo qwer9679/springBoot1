@@ -1,4 +1,4 @@
-package com.rookies3.MySpringbootLab;
+package com.rookies3.MySpringbootLab.hw1;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

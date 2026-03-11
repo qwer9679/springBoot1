@@ -1,17 +1,17 @@
-package com.rookies3.MySpringbootLab;
+package com.rookies3.MySpringbootLab.hw1;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
 @Configuration
-@Profile("test")
-public class TestConfig {
+@Profile("prod")
+public class ProdConfig {
 
     @Bean
     public MyEnvironment myEnvironment() {
         return MyEnvironment.builder()
-                .mode("개발환경")
+                .mode("운영환경")
                 .build();
     }
 }
