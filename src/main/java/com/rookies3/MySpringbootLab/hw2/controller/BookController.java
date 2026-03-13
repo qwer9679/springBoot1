@@ -1,9 +1,11 @@
 package com.rookies3.MySpringbootLab.hw2.controller;
 
-import com.rookies3.MySpringbootLab.hw2.entity.Book;
-import com.rookies3.MySpringbootLab.hw2.repository.BookRepository;
+import com.rookies3.MySpringbootLab.hw2.controller.dto.bookDTO.*;
+import com.rookies3.MySpringbootLab.hw2.service.BookService;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,65 +13,57 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/books")
+@RequiredArgsConstructor
 public class BookController {
 
-    @Autowired
-    private BookRepository bookRepository;
+    private final BookService bookService;
 
+    // 전체 도서 조회
     @GetMapping
-    public List<Book> getAllBooks() {
-        return bookRepository.findAll();
+    public ResponseEntity<List<BookResponse>> getAllBooks() {
+        return ResponseEntity.ok(bookService.getAllBooks());
     }
 
+    // ID로 도서 조회
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBookById(@PathVariable Long id) {
-
-        return bookRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<BookResponse> getBookById(@PathVariable Long id) {
+        return ResponseEntity.ok(bookService.getBookById(id));
     }
 
+    // ISBN으로 도서 조회
     @GetMapping("/isbn/{isbn}")
-    public ResponseEntity<Book> getBookByIsbn(@PathVariable String isbn) {
-
-        return bookRepository.findByIsbn(isbn)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<BookResponse> getBookByIsbn(@PathVariable String isbn) {
+        return ResponseEntity.ok(bookService.getBookByIsbn(isbn));
     }
 
+    // 저자로 도서 목록 조회
     @GetMapping("/author/{author}")
-    public List<Book> getBooksByAuthor(@PathVariable String author) {
-
-        return bookRepository.findByAuthor(author);
+    public ResponseEntity<List<BookResponse>> getBooksByAuthor(@PathVariable String author) {
+        return ResponseEntity.ok(bookService.getBooksByAuthor(author));
     }
 
+    // 도서 생성
     @PostMapping
-    public ResponseEntity<Book> createBook(@RequestBody Book book) {
+    public ResponseEntity<BookResponse> createBook(
+            @RequestBody @Valid BookCreateRequest request) {
 
-        Book savedBook = bookRepository.save(book);
-        return ResponseEntity.ok(savedBook);
+        return ResponseEntity.ok(bookService.createBook(request));
     }
 
+    // 도서 수정 (title, author, price, publishDate 변경 가능)
     @PutMapping("/{id}")
-    public ResponseEntity<Book> updateBook(@PathVariable Long id, @RequestBody Book book) {
+    public ResponseEntity<BookResponse> updateBook(
+            @PathVariable Long id,
+            @RequestBody @Valid BookUpdateRequest request) {
 
-        return bookRepository.findById(id)
-                .map(existing -> {
-                    existing.setTitle(book.getTitle());
-                    existing.setAuthor(book.getAuthor());
-                    existing.setIsbn(book.getIsbn());
-                    existing.setPublishDate(book.getPublishDate());
-                    existing.setPrice(book.getPrice());
-                    bookRepository.save(existing);
-                    return ResponseEntity.ok(existing);
-                })
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(bookService.updateBook(id, request));
     }
 
+    // 도서 삭제
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
 
-        bookRepository.deleteById(id);
+        bookService.deleteBook(id);
         return ResponseEntity.noContent().build();
     }
 }

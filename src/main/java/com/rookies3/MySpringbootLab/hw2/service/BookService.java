@@ -1,6 +1,6 @@
 package com.rookies3.MySpringbootLab.hw2.service;
 
-import com.rookies3.MySpringbootLab.hw2.dto.BookDTO;
+import com.rookies3.MySpringbootLab.hw2.controller.dto.bookDTO.*;
 import com.rookies3.MySpringbootLab.hw2.entity.Book;
 import com.rookies3.MySpringbootLab.hw2.exception.BusinessException;
 import com.rookies3.MySpringbootLab.hw2.repository.BookRepository;
@@ -10,19 +10,72 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class BookService {
 
     private final BookRepository bookRepository;
 
-    public BookDTO.BookResponse updateBook(Long id, BookDTO.BookUpdateRequest request) {
+    // 모든 도서 조회
+    public List<BookResponse> getAllBooks() {
+        return bookRepository.findAll()
+                .stream()
+                .map(BookResponse::from)
+                .collect(Collectors.toList());
+    }
+
+    // ID로 도서 조회
+    public BookResponse getBookById(Long id) {
+
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() ->
+                        new BusinessException("도서를 찾을 수 없습니다.", HttpStatus.NOT_FOUND));
+
+        return BookResponse.from(book);
+    }
+
+    // ISBN으로 조회
+    public BookResponse getBookByIsbn(String isbn) {
+
+        Book book = bookRepository.findByIsbn(isbn)
+                .orElseThrow(() ->
+                        new BusinessException("ISBN에 해당하는 도서가 없습니다.", HttpStatus.NOT_FOUND));
+
+        return BookResponse.from(book);
+    }
+
+    // 저자로 도서 목록 조회
+    public List<BookResponse> getBooksByAuthor(String author) {
+
+        return bookRepository.findByAuthor(author)
+                .stream()
+                .map(BookResponse::from)
+                .collect(Collectors.toList());
+    }
+
+    // 도서 생성
+    @Transactional
+    public BookResponse createBook(BookCreateRequest request) {
+
+        Book book = request.toEntity();
+
+        Book savedBook = bookRepository.save(book);
+
+        return BookResponse.from(savedBook);
+    }
+
+    // 도서 수정 (값이 있는 필드만 수정)
+    @Transactional
+    public BookResponse updateBook(Long id, BookUpdateRequest request) {
 
         Book existBook = bookRepository.findById(id)
-                .orElseThrow(() -> new BusinessException("도서를 찾을 수 없습니다.", HttpStatus.NOT_FOUND));
+                .orElseThrow(() ->
+                        new BusinessException("도서를 찾을 수 없습니다.", HttpStatus.NOT_FOUND));
 
-        // 값이 존재하는 경우에만 수정
         if (request.getTitle() != null) {
             existBook.setTitle(request.getTitle());
         }
@@ -39,11 +92,21 @@ public class BookService {
             existBook.setPublishDate(request.getPublishDate());
         }
 
-        // ISBN 수정이 필요한 경우
         if (request.getIsbn() != null) {
             existBook.setIsbn(request.getIsbn());
         }
 
-        return BookDTO.BookResponse.from(existBook);
+        return BookResponse.from(existBook);
+    }
+
+    // 도서 삭제
+    @Transactional
+    public void deleteBook(Long id) {
+
+        if (!bookRepository.existsById(id)) {
+            throw new BusinessException("삭제할 도서를 찾을 수 없습니다.", HttpStatus.NOT_FOUND);
+        }
+
+        bookRepository.deleteById(id);
     }
 }
