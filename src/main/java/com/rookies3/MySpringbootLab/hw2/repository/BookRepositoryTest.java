@@ -1,9 +1,7 @@
 package com.rookies3.MySpringbootLab.hw2.repository;
 
 import com.rookies3.MySpringbootLab.hw2.entity.Book;
-
 import org.springframework.beans.factory.annotation.Autowired;
-
 
 import java.time.LocalDate;
 import java.util.List;

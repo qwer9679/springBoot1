@@ -7,13 +7,16 @@ import java.time.LocalDate;
 @Table(name = "books")
 public class Book {
 
-    @Id@GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String title;
     private String author;
     private String isbn;
     private LocalDate publishDate;
     private Integer price;
+    @OneToOne(mappedBy = "book", cascade = CascadeType.ALL)
+    private BookDetail bookDetail;
 
     public Book(){}
 
@@ -46,4 +49,9 @@ public class Book {
     public Integer getPrice() { return price; }
 
     public void setPrice(Integer price) { this.price = price; }
+
+    public BookDetail getBookDetail() { return bookDetail; }
+    public void setBookDetail(BookDetail bookDetail) {
+        this.bookDetail = bookDetail;
+    }
 }
